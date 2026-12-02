@@ -87,7 +87,7 @@ W1,b1,W2,b2=train(X_train,Y_train,1000,.1)
 #test the model
 def predict(test_number):
   img=X_test[:,test_number].reshape(28,28)
-  plt.imshow(img,cmap='gray')
+  plt.imshow(img, cmap='gray'); plt.show()
   Z1,A1,Z2,A2=forward_prop(W1,b1,W2,b2,X_test[:,test_number].reshape(784,1))
   print("prediction:",np.argmax(A2,0))
 
@@ -167,7 +167,7 @@ train_dataset = dsets.MNIST(root='./data', train=True, download=True, transform=
 
 # Create validating dataset
 
-validation_dataset = dsets.MNIST(root='./data', download=True, transform=transforms.ToTensor())
+validation_dataset = dsets.MNIST(root='./data', train=False, download=True, transform=transforms.ToTensor())
 
 # Create criterion function
 
@@ -187,7 +187,10 @@ output_dim = 10
 model = Net(input_dim, hidden_dim, output_dim)
 
 # Print the parameters for model
-
+def print_model_parameters(model):
+    for name, p in model.named_parameters():
+        print(name, tuple(p.shape))
+  
 print_model_parameters(model)
 
 # Set the learning rate and the optimizer
@@ -200,5 +203,10 @@ optimizer = torch.optim.SGD(model.parameters(), lr=learning_rate)
 training_results = train(model, criterion, train_loader, validation_loader, optimizer, epochs=30)
 
 # Plot the accuracy and loss
+def plot_accuracy_loss(r):
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10, 4))
+    a.plot(r['training_loss']); a.set_title('training loss (per batch)')
+    b.plot(r['validation_accuracy']); b.set_title('validation accuracy (per epoch)')
+    plt.show()
 
 plot_accuracy_loss(training_results)
